@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>카카오 지도 보기</title>
+    <!-- Tailwind CSS CDN 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter 폰트 설정 -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* 지도만 보이도록 스크롤 숨김 */
+        }
+    </style>
+    
+    <!-- 카카오 지도 JavaScript API 로드 -->
+    <!-- !!! 여기에 발급받은 실제 카카오 앱 키를 넣으셔야 합니다. !!! -->
+    <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=748ebf83992ffc3f133ee02c3c837e2a"></script>
+</head>
+<body class="bg-gray-100">
+
+    <!-- 지도 표시 영역 -->
+    <!-- 지도가 보이려면 반드시 높이(h-screen)와 너비(w-full)를 지정해야 합니다. -->
+    <div id="map" class="w-full h-screen"></div>
+
+    <script>
+        // 지도를 초기화하고 표시하는 함수
+        function initMap() {
+            // 지도를 표시할 div의 ID
+            var mapContainer = document.getElementById('map'); 
+            
+            // 지도의 옵션 설정
+            var mapOption = {
+                // 지도의 중심 좌표 (제주도 카카오 본사 근처)
+                center: new kakao.maps.LatLng(33.450701, 126.570667),
+                // 지도의 확대 레벨 (숫자가 작을수록 확대됨)
+                level: 3
+            };
+
+            // 지도를 생성합니다
+            var map = new kakao.maps.Map(mapContainer, mapOption);
+            
+            // 지도 생성 확인 메시지 (실제 서비스에서는 사용자에게 보이지 않음)
+            console.log('카카오 지도가 성공적으로 로드되었습니다.');
+            
+            // 마커를 표시할 위치
+            var markerPosition  = new kakao.maps.LatLng(33.450701, 126.570667); 
+
+            // 마커를 생성합니다
+            var marker = new kakao.maps.Marker({
+                position: markerPosition
+            });
+
+            // 마커가 지도 위에 표시되도록 설정합니다
+            marker.setMap(map);
+            
+            // 인포윈도우에 표출될 내용으로 커스텀 오버레이를 생성
+            var content = `
+                <div class="p-3 bg-white text-gray-800 text-sm rounded-lg shadow-xl border-2 border-indigo-500 max-w-xs">
+                    <div class="font-bold mb-1 text-indigo-600">현재 지도 중심 좌표</div>
+                    <div class="text-xs">위도: 33.450701</div>
+                    <div class="text-xs">경도: 126.570667</div>
+                    <div class="mt-2 text-gray-500 text-xs">여기는 카카오 지도입니다.</div>
+                </div>
+            `;
+            
+            // 커스텀 오버레이가 표시될 위치
+            var customOverlayPosition = new kakao.maps.LatLng(33.450701, 126.570667);
+
+            // 커스텀 오버레이를 생성하고 지도에 표시
+            var customOverlay = new kakao.maps.CustomOverlay({
+                map: map,
+                position: customOverlayPosition,
+                content: content,
+                yAnchor: 1 // 마커 위에 표시되도록 조정
+            });
+            
+            // 지도의 중심 좌표가 변경될 때마다 콘솔에 출력
+            kakao.maps.event.addListener(map, 'center_changed', function() {
+                var latlng = map.getCenter();
+                // console.log("지도 중심 변경:", latlng.getLat(), latlng.getLng());
+            });
+        }
+
+        // 카카오 지도 API가 로드된 후 initMap 함수를 실행합니다.
+        // `dapi.kakao.com/v2/maps/sdk.js?appkey=...` 스크립트 로딩 후 kakao.maps 객체를 사용할 수 있게 됩니다.
+        // 스크립트에 `autoload=false` 옵션을 추가하지 않았으므로, window.onload 시점에 지도를 초기화합니다.
+        window.onload = function() {
+            if (typeof kakao !== 'undefined' && typeof kakao.maps !== 'undefined') {
+                initMap();
+            } else {
+                console.error("카카오 지도 API가 로드되지 않았거나 App Key가 유효하지 않습니다.");
+                // 사용자에게 경고 메시지 표시 (alert() 대신 커스텀 UI 사용)
+                const mapDiv = document.getElementById('map');
+                mapDiv.className = 'w-full h-screen flex items-center justify-center bg-red-100 text-red-800 p-8';
+                mapDiv.innerHTML = '<div class="text-center p-4 bg-white rounded-xl shadow-lg">' +
+                                   '<h2 class="text-xl font-bold mb-2">지도 로드 실패</h2>' +
+                                   '<p class="text-sm">카카오 앱 키(App Key)를 확인하고, API 스크립트 URL의 "748ebf83992ffc3f133ee02c3c837e2a" 부분을 교체해주세요.</p>' +
+                                   '<p class="text-xs mt-2 text-gray-600">API 로드 문제 또는 유효하지 않은 키로 인해 지도를 표시할 수 없습니다.</p>' +
+                                   '</div>';
+            }
+        };
+    </script>
+</body>
+</html>
